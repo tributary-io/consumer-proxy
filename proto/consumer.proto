@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package tributary.consumer.v1;
+
+option go_package = "github.com/ramizmehran/tributary/impl/consumer-proxy/proto;consumerv1";
+
+service MessageReceiver {
+  // Receive a single message
+  rpc ReceiveMessage(ReceiveMessageRequest) returns (ReceiveMessageResponse);
+
+  // Receive a batch of messages
+  rpc ReceiveBatch(ReceiveBatchRequest) returns (ReceiveBatchResponse);
+
+  // Receive a stream of messages
+  rpc ReceiveStream(stream ReceiveMessageRequest) returns (ReceiveMessageResponse);
+}
+
+message KafkaMessage {
+  string topic = 1;
+  int32 partition = 2;
+  int64 offset = 3;
+  bytes key = 4;
+  bytes value = 5;
+  map<string, string> headers = 6;
+  int64 timestamp = 7;
+}
+
+message ReceiveMessageRequest {
+  KafkaMessage message = 1;
+}
+
+message ReceiveMessageResponse {
+  bool success = 1;
+  string error = 2;
+  bool retry = 3;
+}
+
+message ReceiveBatchRequest {
+  repeated KafkaMessage messages = 1;
+}
+
+message ReceiveBatchResponse {
+  repeated MessageResult results = 1;
+}
+
+message MessageResult {
+  int64 offset = 1;
+  bool success = 2;
+  string error = 3;
+  bool retry = 4;
+}
